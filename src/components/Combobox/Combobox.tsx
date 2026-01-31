@@ -2,6 +2,7 @@ import { useState,useId,useMemo } from "react";
 import { ComboboxContext } from "./Combobox.context";
 import { mockTreeData } from "./Combobox.mock";
 import type { TreeNodeId,ComboboxProps } from "./Combobox.types";
+import { TreeNode } from "./TreeNode";
 
 export function Combobox(_props : ComboboxProps){
     const [isOpen, setIsOpen] = useState(false);
@@ -99,7 +100,7 @@ export function Combobox(_props : ComboboxProps){
             </div>
             {isOpen && (
                 <div role="listbox" id={listboxId}>
-                    {mockTreeData
+                    {/* {mockTreeData
                         .filter((node) => !node.parentId )
                         .map((parent) => (
                             <div key={parent.id}>
@@ -134,6 +135,13 @@ export function Combobox(_props : ComboboxProps){
                                 </label>
                             </div>
                         ))
+                    } */}
+                    {
+                        Array.from(nodes.values())
+                            .filter((n) => !n.parentId)
+                            .map((root) => (
+                                <TreeNode key={root.id} nodeId={root.id} />
+                            ))
                     }
                 </div>
             )}
