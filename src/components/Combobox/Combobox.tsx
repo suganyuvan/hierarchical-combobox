@@ -15,10 +15,14 @@ export function Combobox(_props : ComboboxProps){
             const next = new Set(prev);
             const isChecked = next.has(id);
 
+            const descendants = getDescendants(id);
+
             if (isChecked) {
                 next.delete(id);
+                descendants.forEach((d) => next.delete(d.id));
             } else {
                 next.add(id);
+                descendants.forEach((d) => next.add(d.id));
             }
             
             // apply to children
@@ -31,16 +35,16 @@ export function Combobox(_props : ComboboxProps){
                 }
             });
 
-            const parentId = getParent(id);
-                if (parentId) {
-                    const state = getParentState(parentId, next);
+            // const parentId = getParent(id);
+            //     if (parentId) {
+            //         const state = getParentState(parentId, next);
 
-                    if (state === "checked") {
-                        next.add(parentId);
-                    } else {
-                        next.delete(parentId);
-                    }
-                }
+            //         if (state === "checked") {
+            //             next.add(parentId);
+            //         } else {
+            //             next.delete(parentId);
+            //         }
+            //     }
 
             return next;
         });
@@ -57,17 +61,32 @@ export function Combobox(_props : ComboboxProps){
     const  getChildren = (id:TreeNodeId) =>  
         mockTreeData.filter((n) => n.parentId === id);
 
-    const getParent = (id:TreeNodeId) => 
-        mockTreeData.find((n) => n.id === id) ?.parentId ?? null;   
-
-    const getParentState = (parentId: TreeNodeId, checked: Set<TreeNodeId>) => {
-        const children = getChildren(parentId);
-        const checkedCount = children.filter((c) => checked.has(c.id)).length;
+    const getDescendants = (id: TreeNodeId): { id: TreeNodeId }[] => {
+        const result: { id: TreeNodeId }[] = [];
       
-        if (checkedCount === 0) return "unchecked";
-        if (checkedCount === children.length) return "checked";
-        return "indeterminate";
+        const walk = (parentId: TreeNodeId) => {
+          const children = getChildren(parentId);
+          children.forEach((child) => {
+            result.push(child);
+            walk(child.id);
+          });
+        };
+      
+        walk(id);
+        return result;
       };
+
+    // const getParent = (id:TreeNodeId) => 
+    //     mockTreeData.find((n) => n.id === id) ?.parentId ?? null;   
+
+    // const getParentState = (parentId: TreeNodeId, checked: Set<TreeNodeId>) => {
+    //     const children = getChildren(parentId);
+    //     const checkedCount = children.filter((c) => checked.has(c.id)).length;
+      
+    //     if (checkedCount === 0) return "unchecked";
+    //     if (checkedCount === children.length) return "checked";
+    //     return "indeterminate";
+    //   };
       
 
     return (

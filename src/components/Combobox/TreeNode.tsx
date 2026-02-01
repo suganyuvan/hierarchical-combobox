@@ -17,11 +17,15 @@ export function TreeNode({nodeId}:TreeNodeProps) {
 
     const children = Array.from(nodes.values()).filter((n) => n.parentId === nodeId);
 
-    const checked = selection.checked.has(nodeId);
+    // const checked = selection.checked.has(nodeId);
 
     const checkedChildrenCount = children.filter((c) => selection.checked.has(c.id)).length;
 
-    const isIndeterminate = checkedChildrenCount > 0 && checkedChildrenCount < children.length;
+    const isLeaf = children.length === 0;
+
+    const checked = isLeaf ? selection.checked.has(nodeId) : checkedChildrenCount === children.length;
+
+    const isIndeterminate = !isLeaf && checkedChildrenCount > 0 && checkedChildrenCount < children.length;
 
     return (
     <div style={{paddingLeft:16}}>
