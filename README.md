@@ -48,5 +48,3 @@ Install dependencies:
 
 ```bash
 npm install
-npm run dev
-npm run storybook
