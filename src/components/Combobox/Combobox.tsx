@@ -6,13 +6,13 @@ import { TreeNode } from "./TreeNode";
 
 export function Combobox(_props : ComboboxProps){
     const [isOpen, setIsOpen] = useState(false);
-    const [checked,setChecked] = useState<Set<TreeNodeId>>(new Set());
+    // const [checked,setChecked] = useState<Set<TreeNodeId>>(new Set());
+    const checked = useMemo(() => new Set(_props.value),[_props.value]);
     const listboxId = useId();
     const labelId = useId();
 
     const toggleNode = (id: TreeNodeId) => {
-        setChecked((prev) => {
-            const next = new Set(prev);
+            const next = new Set(checked);
             const isChecked = next.has(id);
 
             const descendants = getDescendants(id);
@@ -25,15 +25,16 @@ export function Combobox(_props : ComboboxProps){
                 descendants.forEach((d) => next.add(d.id));
             }
             
+            _props.onChange(Array.from(next));
             // apply to children
-            const children  = getChildren(id);
-            children.forEach((child) => {
-                if (isChecked) {
-                    next.delete(child.id);
-                }else {
-                    next.add(child.id);
-                }
-            });
+            // const children  = getChildren(id);
+            // children.forEach((child) => {
+            //     if (isChecked) {
+            //         next.delete(child.id);
+            //     }else {
+            //         next.add(child.id);
+            //     }
+            // });
 
             // const parentId = getParent(id);
             //     if (parentId) {
@@ -47,8 +48,7 @@ export function Combobox(_props : ComboboxProps){
             //     }
 
             return next;
-        });
-    };
+        };
 
     const nodes = useMemo(() => {
         const map  = new Map<TreeNodeId, any>();

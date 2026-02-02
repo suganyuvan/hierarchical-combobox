@@ -27,7 +27,7 @@ export type LoadChildren = (
 ) => Promise<TreeNode[]>;
   
 export interface ComboboxProps {
-  loadChildren: LoadChildren;
+//   loadChildren: LoadChildren;
   value: TreeNodeId[];
   onChange: (value: TreeNodeId[]) => void;
   placeholder?: string;
